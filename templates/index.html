@@ -55,13 +55,17 @@
             </div>
             <div class="bg-white p-6 rounded-lg shadow">
                 <div class="flex items-center">
-                    <i class="fas fa-hourglass-half text-yellow-500 text-3xl mr-4"></i>
+                    <i class="fas fa-user-plus text-red-500 text-3xl mr-4"></i>
                     <div>
-                        <p class="text-gray-500">Pendentes</p>
-                        <p class="text-3xl font-bold">{{ consultas_pendentes }}</p>
+                        <p class="text-gray-500">Novos Hoje</p>
+                        <p class="text-3xl font-bold">0</p>
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a href="/portal" class="bg-red-600 text-white p-4 rounded text-center font-bold hover:bg-red-700">Portal do Paciente (Marcação Online)</a>
+            <a href="/pacientes" class="bg-white border-2 border-red-600 text-red-600 p-4 rounded text-center font-bold">Novo Paciente</a>
         </div>
         <div class="mt-8 bg-white p-6 rounded-lg shadow">
             <h3 class="text-xl font-semibold mb-4">Últimas Consultas</h3>
