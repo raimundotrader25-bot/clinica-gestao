@@ -413,6 +413,36 @@ async def marcar_online(
     db.add(consulta)
     db.commit()
     return RedirectResponse(url="/portal?sucesso=1", status_code=303)
+
+class Exame(Base):
+    __tablename__ = "exames"
+    id = Column(Integer, primary_key=True, index=True)
+    paciente_id = Column(Integer, ForeignKey("pacientes.id"))
+    tipo = Column(String)
+    data_pedido = Column(DateTime, default=datetime.utcnow)
+    resultado = Column(Text, nullable=True)
+    status = Column(String, default="pedido")
+    paciente = relationship("Paciente")
+
+@app.get("/laboratorio", response_class=HTMLResponse)
+async def laboratorio(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    exames = db.query(Exame).order_by(Exame.data_pedido.desc()).all()
+    pacientes = db.query(Paciente).all()
+    return templates.TemplateResponse(request=request, name="laboratorio.html", context={"user": user, "exames": exames, "pacientes": pacientes})
+
+@app.post("/laboratorio")
+async def criar_exame(
+    paciente_id: int = Form(...),
+    tipo: str = Form(...),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_login)
+):
+    exame = Exame(paciente_id=paciente_id, tipo=tipo)
+    db.add(exame)
+    db.commit()
+    return RedirectResponse(url="/laboratorio", status_code=303)
+
+@app.on_event("startup")
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
