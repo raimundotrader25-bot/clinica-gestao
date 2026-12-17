@@ -555,7 +555,19 @@ Notas: {prontuario.notas or 'N/A'}"""
             pass
     return {"erro": "Falha ao contactar a IA"}
 
-@app.on_event("startup")
+@app.post("/consultas/{consulta_id}/lembrete")
+async def enviar_lembrete(
+    consulta_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_login)
+):
+    """Estrutura para enviar lembrete por WhatsApp."""
+    consulta = db.query(Consulta).filter(Consulta.id == consulta_id).first()
+    if not consulta:
+        return {"erro": "Consulta não encontrada"}
+    # Placeholder - ligar a Twilio ou WhatsApp Business API
+    mensagem = f"Lembrete: Tem consulta marcada para {consulta.data_hora.strftime('%d/%m/%Y às %H:%M')} com {consulta.medico.nome}."
+    return {"sucesso": True, "mensagem": mensagem, "telefone": consulta.paciente.telefone}
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
