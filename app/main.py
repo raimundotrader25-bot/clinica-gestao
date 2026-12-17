@@ -117,6 +117,7 @@ class Prontuario(Base):
     cid10 = Column(String, nullable=True)
     prescricao = Column(Text, nullable=True)
     notas = Column(Text, nullable=True)
+    anexo = Column(String, nullable=True)  # caminho do ficheiro
     paciente = relationship("Paciente", back_populates="prontuarios")
     consulta = relationship("Consulta", back_populates="prontuario")
 
@@ -380,7 +381,37 @@ async def criar_fatura(
     db.commit()
     return RedirectResponse(url="/faturas", status_code=303)
 
-@app.on_event("startup")
+@app.get("/portal", response_class=HTMLResponse)
+async def portal_paciente(request: Request, db: Session = Depends(get_db)):
+    medicos = db.query(Medico).all()
+    return templates.TemplateResponse(request=request, name="portal.html", context={"medicos": medicos})
+
+@app.post("/portal/marcar")
+async def marcar_online(
+    nome: str = Form(...),
+    telefone: str = Form(...),
+    medico_id: int = Form(...),
+    data_hora: str = Form(...),
+    motivo: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    # Cria paciente se não existir
+    paciente = db.query(Paciente).filter(Paciente.telefone == telefone).first()
+    if not paciente:
+        paciente = Paciente(nome=nome, telefone=telefone, tipo_cliente="particular")
+        db.add(paciente)
+        db.commit()
+        db.refresh(paciente)
+    consulta = Consulta(
+        paciente_id=paciente.id,
+        medico_id=medico_id,
+        data_hora=datetime.fromisoformat(data_hora),
+        motivo=motivo,
+        status="agendada"
+    )
+    db.add(consulta)
+    db.commit()
+    return RedirectResponse(url="/portal?sucesso=1", status_code=303)
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
