@@ -34,8 +34,9 @@
                 <thead class="bg-gray-100">
                     <tr>
                         <th class="p-4 text-left">Paciente</th>
-                        <th class="p-4 text-left">Tipo de Exame</th>
-                        <th class="p-4 text-left">Data</th>
+                        <th class="p-4 text-left">Tipo</th>
+                        <th class="p-4 text-left">Código Amostra</th>
+                        <th class="p-4 text-left">Lab Externo</th>
                         <th class="p-4 text-left">Status</th>
                     </tr>
                 </thead>
@@ -44,7 +45,8 @@
                     <tr class="border-t">
                         <td class="p-4">{{ e.paciente.nome }}</td>
                         <td class="p-4">{{ e.tipo }}</td>
-                        <td class="p-4">{{ e.data_pedido.strftime('%d/%m/%Y') }}</td>
+                        <td class="p-4">{{ e.codigo_amostra or '-' }}</td>
+                        <td class="p-4">{{ e.laboratorio_externo or 'Interno' }}</td>
                         <td class="p-4">{{ e.status }}</td>
                     </tr>
                     {% else %}

@@ -419,9 +419,13 @@ class Exame(Base):
     id = Column(Integer, primary_key=True, index=True)
     paciente_id = Column(Integer, ForeignKey("pacientes.id"))
     tipo = Column(String)
+    codigo_amostra = Column(String, nullable=True)
+    laboratorio_externo = Column(String, nullable=True)  # nome do lab parceiro
     data_pedido = Column(DateTime, default=datetime.utcnow)
+    data_resultado = Column(DateTime, nullable=True)
     resultado = Column(Text, nullable=True)
-    status = Column(String, default="pedido")
+    ficheiro_resultado = Column(String, nullable=True)
+    status = Column(String, default="pedido")  # pedido, amostra_recolhida, em_analise, concluido
     paciente = relationship("Paciente")
 
 @app.get("/laboratorio", response_class=HTMLResponse)
