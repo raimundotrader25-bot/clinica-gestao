@@ -15,7 +15,7 @@ SECRET_KEY = "clinica-gestao-secret-key-change-in-production-2026"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1 day
 
-DATABASE_URL = "sqlite:///./clinica.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./clinica.db")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()

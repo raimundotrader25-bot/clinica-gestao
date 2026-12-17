@@ -2,7 +2,21 @@
 
 Sistema completo de gestão de clínicas (pacientes, agenda, prontuário, facturação, laboratório, portal do paciente).
 
-## Com Docker (recomendado para Mac e Windows)
+## Com Docker (volumes + networking)
+
+```bash
+docker compose up --build
+```
+
+- A base de dados fica no volume `clinica-data` (os dados **não se perdem** ao parar o container).
+- A rede `clinica-net` permite adicionar facilmente outros serviços (ex: PostgreSQL, Redis) no futuro.
+- Acesso: http://localhost:8000
+
+Para ver os volumes:
+```bash
+docker volume ls
+docker volume inspect clinica-gestao_clinica-data
+```
 
 ```bash
 git clone https://github.com/raimundotrader25-bot/clinica-gestao.git

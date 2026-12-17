@@ -6,5 +6,20 @@ services:
     ports:
       - "8000:8000"
     volumes:
+      # Código (hot-reload)
       - .:/app
+      # Base de dados persistente
+      - clinica-data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:////app/data/clinica.db
+    networks:
+      - clinica-net
     restart: unless-stopped
+
+volumes:
+  clinica-data:
+    driver: local
+
+networks:
+  clinica-net:
+    driver: bridge
