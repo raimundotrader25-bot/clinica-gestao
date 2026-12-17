@@ -6,15 +6,18 @@
     <title>Agenda - ClínicaGest</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 </head>
 <body class="bg-gray-50">
     <nav class="bg-blue-600 text-white p-4 shadow">
         <div class="container mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
-            <div class="space-x-4">
+            <div class="space-x-4 flex items-center">
                 <a href="/" class="hover:underline">Dashboard</a>
                 <a href="/pacientes" class="hover:underline">Pacientes</a>
                 <a href="/agenda" class="hover:underline">Agenda</a>
+                {% if user.role == 'admin' %}<a href="/utilizadores" class="hover:underline">Utilizadores</a>{% endif %}
                 <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
                 <a href="/logout" class="hover:underline ml-2">Sair</a>
             </div>
@@ -27,8 +30,16 @@
                 <i class="fas fa-plus mr-2"></i>Nova Consulta
             </button>
         </div>
+
+        <!-- Calendário Visual -->
+        <div id="calendar" class="bg-white p-4 rounded-lg shadow mb-8"></div>
+
+        <!-- Lista com filtro -->
+        <div class="mb-4">
+            <input type="text" id="search" placeholder="Pesquisar paciente ou motivo..." class="border p-2 rounded w-full md:w-1/3" onkeyup="filterTable()">
+        </div>
         <div class="bg-white rounded-lg shadow overflow-hidden">
-            <table class="w-full">
+            <table class="w-full" id="agendaTable">
                 <thead class="bg-gray-100">
                     <tr>
                         <th class="p-4 text-left">Data/Hora</th>
@@ -54,8 +65,9 @@
             </table>
         </div>
     </main>
-    <!-- Modal -->
-    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+
+    <!-- Modal Nova Consulta -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white p-6 rounded-lg w-full max-w-md">
             <h3 class="text-xl font-bold mb-4">Nova Consulta</h3>
             <form action="/consultas" method="post" class="space-y-4">
@@ -80,5 +92,51 @@
             </form>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'pt',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: [
+                    {% for c in consultas %}
+                    {
+                        title: '{{ c.paciente.nome }} - {{ c.motivo }}',
+                        start: '{{ c.data_hora.isoformat() }}',
+                        backgroundColor: '#3b82f6'
+                    },
+                    {% endfor %}
+                ],
+                eventClick: function(info) {
+                    alert('Consulta: ' + info.event.title + '\n' + info.event.start.toLocaleString());
+                }
+            });
+            calendar.render();
+        });
+
+        function filterTable() {
+            var input = document.getElementById("search");
+            var filter = input.value.toLowerCase();
+            var table = document.getElementById("agendaTable");
+            var tr = table.getElementsByTagName("tr");
+            for (var i = 1; i < tr.length; i++) {
+                var td = tr[i].getElementsByTagName("td");
+                var show = false;
+                for (var j = 0; j < td.length; j++) {
+                    if (td[j].textContent.toLowerCase().indexOf(filter) > -1) {
+                        show = true;
+                        break;
+                    }
+                }
+                tr[i].style.display = show ? "" : "none";
+            }
+        }
+    </script>
 </body>
 </html>

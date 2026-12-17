@@ -247,7 +247,38 @@ async def criar_prontuario(
     db.commit()
     return RedirectResponse(url=f"/pacientes/{paciente_id}/prontuario", status_code=303)
 
-@app.on_event("startup")
+@app.get("/utilizadores", response_class=HTMLResponse)
+async def listar_utilizadores(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    if user.role != "admin":
+        return RedirectResponse(url="/", status_code=303)
+    users = db.query(User).all()
+    medicos = db.query(Medico).all()
+    return templates.TemplateResponse(request=request, name="utilizadores.html", context={"user": user, "users": users, "medicos": medicos})
+
+@app.post("/utilizadores")
+async def criar_utilizador(
+    username: str = Form(...),
+    password: str = Form(...),
+    nome: str = Form(...),
+    role: str = Form(...),
+    medico_id: int = Form(None),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_login)
+):
+    if current_user.role != "admin":
+        return RedirectResponse(url="/", status_code=303)
+    if db.query(User).filter(User.username == username).first():
+        return RedirectResponse(url="/utilizadores?error=exists", status_code=303)
+    new_user = User(
+        username=username,
+        hashed_password=get_password_hash(password),
+        nome=nome,
+        role=role,
+        medico_id=medico_id if medico_id else None
+    )
+    db.add(new_user)
+    db.commit()
+    return RedirectResponse(url="/utilizadores", status_code=303)
 def seed_data():
     db = SessionLocal()
     # Médicos

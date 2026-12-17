@@ -11,10 +11,11 @@
     <nav class="bg-blue-600 text-white p-4 shadow">
         <div class="container mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
-            <div class="space-x-4">
+            <div class="space-x-4 flex items-center">
                 <a href="/" class="hover:underline">Dashboard</a>
                 <a href="/pacientes" class="hover:underline">Pacientes</a>
                 <a href="/agenda" class="hover:underline">Agenda</a>
+                {% if user.role == 'admin' %}<a href="/utilizadores" class="hover:underline">Utilizadores</a>{% endif %}
                 <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
                 <a href="/logout" class="hover:underline ml-2">Sair</a>
             </div>

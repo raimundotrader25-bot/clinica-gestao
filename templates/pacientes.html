@@ -11,10 +11,11 @@
     <nav class="bg-blue-600 text-white p-4 shadow">
         <div class="container mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
-            <div class="space-x-4">
+            <div class="space-x-4 flex items-center">
                 <a href="/" class="hover:underline">Dashboard</a>
                 <a href="/pacientes" class="hover:underline">Pacientes</a>
                 <a href="/agenda" class="hover:underline">Agenda</a>
+                {% if user.role == 'admin' %}<a href="/utilizadores" class="hover:underline">Utilizadores</a>{% endif %}
                 <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
                 <a href="/logout" class="hover:underline ml-2">Sair</a>
             </div>
@@ -27,8 +28,11 @@
                 <i class="fas fa-plus mr-2"></i>Novo Paciente
             </button>
         </div>
+        <div class="mb-4">
+            <input type="text" id="search" placeholder="Pesquisar paciente..." class="border p-2 rounded w-full md:w-1/3" onkeyup="filterTable()">
+        </div>
         <div class="bg-white rounded-lg shadow overflow-hidden">
-            <table class="w-full">
+            <table class="w-full" id="pacientesTable">
                 <thead class="bg-gray-100">
                     <tr>
                         <th class="p-4 text-left">Nome</th>
@@ -55,7 +59,7 @@
         </div>
     </main>
     <!-- Modal -->
-    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white p-6 rounded-lg w-full max-w-md">
             <h3 class="text-xl font-bold mb-4">Novo Paciente</h3>
             <form action="/pacientes" method="post" class="space-y-4">
@@ -72,5 +76,24 @@
             </form>
         </div>
     </div>
+    <script>
+        function filterTable() {
+            var input = document.getElementById("search");
+            var filter = input.value.toLowerCase();
+            var table = document.getElementById("pacientesTable");
+            var tr = table.getElementsByTagName("tr");
+            for (var i = 1; i < tr.length; i++) {
+                var td = tr[i].getElementsByTagName("td");
+                var show = false;
+                for (var j = 0; j < td.length; j++) {
+                    if (td[j] && td[j].textContent.toLowerCase().indexOf(filter) > -1) {
+                        show = true;
+                        break;
+                    }
+                }
+                tr[i].style.display = show ? "" : "none";
+            }
+        }
+    </script>
 </body>
 </html>

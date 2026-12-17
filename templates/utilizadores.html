@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilizadores - ClínicaGest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-blue-600 text-white p-4 shadow">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
+            <div class="space-x-4 flex items-center">
+                <a href="/" class="hover:underline">Dashboard</a>
+                <a href="/pacientes" class="hover:underline">Pacientes</a>
+                <a href="/agenda" class="hover:underline">Agenda</a>
+                <a href="/utilizadores" class="hover:underline">Utilizadores</a>
+                <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
+                <a href="/logout" class="hover:underline ml-2">Sair</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-800">Gestão de Utilizadores</h2>
+            <button onclick="document.getElementById('modal').classList.remove('hidden')" class="bg-blue-600 text-white px-4 py-2 rounded">
+                <i class="fas fa-plus mr-2"></i>Novo Utilizador
+            </button>
+        </div>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-4 text-left">Nome</th>
+                        <th class="p-4 text-left">Utilizador</th>
+                        <th class="p-4 text-left">Role</th>
+                        <th class="p-4 text-left">Ativo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr class="border-t">
+                        <td class="p-4">{{ u.nome }}</td>
+                        <td class="p-4">{{ u.username }}</td>
+                        <td class="p-4"><span class="px-2 py-1 rounded text-xs bg-purple-100">{{ u.role }}</span></td>
+                        <td class="p-4">{{ 'Sim' if u.ativo else 'Não' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">Novo Utilizador</h3>
+            <form action="/utilizadores" method="post" class="space-y-4">
+                <input type="text" name="nome" placeholder="Nome completo" required class="w-full border p-2 rounded">
+                <input type="text" name="username" placeholder="Utilizador" required class="w-full border p-2 rounded">
+                <input type="password" name="password" placeholder="Palavra-passe" required class="w-full border p-2 rounded">
+                <select name="role" required class="w-full border p-2 rounded">
+                    <option value="medico">Médico</option>
+                    <option value="recepcao">Receção</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <select name="medico_id" class="w-full border p-2 rounded">
+                    <option value="">(Opcional) Ligar a médico</option>
+                    {% for m in medicos %}
+                    <option value="{{ m.id }}">{{ m.nome }}</option>
+                    {% endfor %}
+                </select>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="document.getElementById('modal').classList.add('hidden')" class="px-4 py-2 border rounded">Cancelar</button>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Criar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
