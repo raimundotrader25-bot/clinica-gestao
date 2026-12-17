@@ -1,0 +1,20 @@
+{
+  "documento": "FT",
+  "numero": "FT 2026/000001",
+  "data_emissao": "2026-12-17T21:30:00",
+  "nif_emitente": "5000000000",
+  "nome_emitente": "ClínicaGest",
+  "nif_cliente": "123456789",
+  "nome_cliente": "João Silva",
+  "itens": [
+    {
+      "descricao": "Consulta de Clínica Geral",
+      "quantidade": 1,
+      "preco_unitario": 15000,
+      "iva": 14
+    }
+  ],
+  "valor_total": 17100,
+  "atcud": "AGT-PLACEHOLDER",
+  "qr_code": "https://agt.minfin.gov.ao/qr/exemplo"
+}
