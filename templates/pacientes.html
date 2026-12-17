@@ -15,6 +15,7 @@
                 <a href="/" class="hover:underline">Dashboard</a>
                 <a href="/pacientes" class="hover:underline">Pacientes</a>
                 <a href="/agenda" class="hover:underline">Agenda</a>
+                <a href="/relatorios" class="hover:underline">Relatórios</a>
                 {% if user.role == 'admin' %}<a href="/utilizadores" class="hover:underline">Utilizadores</a>{% endif %}
                 <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
                 <a href="/logout" class="hover:underline ml-2">Sair</a>

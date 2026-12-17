@@ -15,6 +15,7 @@
                 <a href="/" class="hover:underline">Dashboard</a>
                 <a href="/pacientes" class="hover:underline">Pacientes</a>
                 <a href="/agenda" class="hover:underline">Agenda</a>
+                <a href="/relatorios" class="hover:underline">Relatórios</a>
                 {% if user.role == 'admin' %}<a href="/utilizadores" class="hover:underline">Utilizadores</a>{% endif %}
                 <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
                 <a href="/logout" class="hover:underline ml-2">Sair</a>
@@ -51,6 +52,25 @@
                     </div>
                 </div>
             </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <i class="fas fa-hourglass-half text-yellow-500 text-3xl mr-4"></i>
+                    <div>
+                        <p class="text-gray-500">Pendentes</p>
+                        <p class="text-3xl font-bold">{{ consultas_pendentes }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 bg-white p-6 rounded-lg shadow">
+            <h3 class="text-xl font-semibold mb-4">Últimas Consultas</h3>
+            <ul class="space-y-2">
+                {% for c in ultimas_consultas %}
+                <li class="border-b pb-2">{{ c.data_hora.strftime('%d/%m %H:%M') }} - {{ c.paciente.nome }} ({{ c.medico.nome }})</li>
+                {% else %}
+                <li class="text-gray-500">Nenhuma consulta recente</li>
+                {% endfor %}
+            </ul>
         </div>
         <div class="mt-8 bg-white p-6 rounded-lg shadow">
             <h3 class="text-xl font-semibold mb-4">Bem-vindo ao Sistema de Gestão de Clínicas</h3>

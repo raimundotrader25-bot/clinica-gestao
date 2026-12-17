@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request, Form, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text, ForeignKey, Boolean
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text, ForeignKey, Boolean, func
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session, relationship
 from datetime import datetime, timedelta
@@ -32,6 +32,15 @@ class User(Base):
     ativo = Column(Boolean, default=True)
     medico_id = Column(Integer, ForeignKey("medicos.id"), nullable=True)
 
+class Clinica(Base):
+    __tablename__ = "clinicas"
+    id = Column(Integer, primary_key=True, index=True)
+    nome = Column(String)
+    endereco = Column(Text, nullable=True)
+    telefone = Column(String, nullable=True)
+    pacientes = relationship("Paciente", back_populates="clinica")
+    medicos = relationship("Medico", back_populates="clinica")
+
 class Paciente(Base):
     __tablename__ = "pacientes"
     id = Column(Integer, primary_key=True, index=True)
@@ -41,16 +50,20 @@ class Paciente(Base):
     data_nascimento = Column(String, nullable=True)
     nif = Column(String, nullable=True)
     endereco = Column(Text, nullable=True)
+    clinica_id = Column(Integer, ForeignKey("clinicas.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     consultas = relationship("Consulta", back_populates="paciente")
     prontuarios = relationship("Prontuario", back_populates="paciente")
+    clinica = relationship("Clinica", back_populates="pacientes")
 
 class Medico(Base):
     __tablename__ = "medicos"
     id = Column(Integer, primary_key=True, index=True)
     nome = Column(String)
     especialidade = Column(String)
+    clinica_id = Column(Integer, ForeignKey("clinicas.id"), nullable=True)
     consultas = relationship("Consulta", back_populates="medico")
+    clinica = relationship("Clinica", back_populates="medicos")
 
 class Consulta(Base):
     __tablename__ = "consultas"
@@ -149,6 +162,8 @@ async def dashboard(request: Request, db: Session = Depends(get_db), user: User 
     total_pacientes = db.query(Paciente).count()
     total_consultas = db.query(Consulta).count()
     consultas_hoje = db.query(Consulta).filter(Consulta.data_hora >= datetime.now().date()).count()
+    consultas_pendentes = db.query(Consulta).filter(Consulta.status == "agendada").count()
+    ultimas_consultas = db.query(Consulta).order_by(Consulta.data_hora.desc()).limit(5).all()
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -156,7 +171,26 @@ async def dashboard(request: Request, db: Session = Depends(get_db), user: User 
             "user": user,
             "total_pacientes": total_pacientes,
             "total_consultas": total_consultas,
-            "consultas_hoje": consultas_hoje
+            "consultas_hoje": consultas_hoje,
+            "consultas_pendentes": consultas_pendentes,
+            "ultimas_consultas": ultimas_consultas
+        }
+    )
+
+@app.get("/relatorios", response_class=HTMLResponse)
+async def relatorios(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    # Simples: contagens
+    total_pacientes = db.query(Paciente).count()
+    total_consultas = db.query(Consulta).count()
+    consultas_por_status = db.query(Consulta.status, func.count(Consulta.id)).group_by(Consulta.status).all()
+    return templates.TemplateResponse(
+        request=request,
+        name="relatorios.html",
+        context={
+            "user": user,
+            "total_pacientes": total_pacientes,
+            "total_consultas": total_consultas,
+            "consultas_por_status": consultas_por_status
         }
     )
 
@@ -279,14 +313,26 @@ async def criar_utilizador(
     db.add(new_user)
     db.commit()
     return RedirectResponse(url="/utilizadores", status_code=303)
+
+@app.on_event("startup")
 def seed_data():
     db = SessionLocal()
+    # Clínica padrão
+    if db.query(Clinica).count() == 0:
+        clinica = Clinica(nome="Clínica Principal", endereco="Luanda, Angola", telefone="+244 900 000 000")
+        db.add(clinica)
+        db.commit()
+        db.refresh(clinica)
+        default_clinica_id = clinica.id
+    else:
+        default_clinica_id = db.query(Clinica).first().id
+
     # Médicos
     if db.query(Medico).count() == 0:
         medicos = [
-            Medico(nome="Dr. João Silva", especialidade="Clínica Geral"),
-            Medico(nome="Dra. Maria Santos", especialidade="Pediatria"),
-            Medico(nome="Dr. Pedro Costa", especialidade="Cardiologia")
+            Medico(nome="Dr. João Silva", especialidade="Clínica Geral", clinica_id=default_clinica_id),
+            Medico(nome="Dra. Maria Santos", especialidade="Pediatria", clinica_id=default_clinica_id),
+            Medico(nome="Dr. Pedro Costa", especialidade="Cardiologia", clinica_id=default_clinica_id)
         ]
         db.add_all(medicos)
         db.commit()
