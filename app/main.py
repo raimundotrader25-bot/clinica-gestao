@@ -502,7 +502,21 @@ async def enviar_exame(exame_id: int, background_tasks: BackgroundTasks, db: Ses
     background_tasks.add_task(enviar_pedido_lab, exame_id, db)
     return RedirectResponse(url="/laboratorio", status_code=303)
 
-@app.on_event("startup")
+@app.post("/api/laboratorio/resultado")
+async def receber_resultado_lab(
+    codigo_amostra: str = Form(...),
+    resultado: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    """Webhook para o laboratório enviar o resultado de volta."""
+    exame = db.query(Exame).filter(Exame.codigo_amostra == codigo_amostra).first()
+    if exame:
+        exame.resultado = resultado
+        exame.status = "concluido"
+        exame.data_resultado = datetime.utcnow()
+        db.commit()
+        return {"sucesso": True}
+    return {"sucesso": False, "erro": "Exame não encontrado"}
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
