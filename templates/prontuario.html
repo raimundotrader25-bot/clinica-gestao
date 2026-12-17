@@ -30,6 +30,7 @@
                 <p class="text-gray-600">Telefone: {{ paciente.telefone }} | NIF: {{ paciente.nif or '-' }}</p>
             </div>
             <button onclick="window.print()" class="bg-gray-600 text-white px-4 py-2 rounded"><i class="fas fa-print mr-2"></i>Imprimir</button>
+            <button onclick="chamarIA()" class="bg-red-600 text-white px-4 py-2 rounded ml-2"><i class="fas fa-robot mr-2"></i>Assistente IA</button>
         </div>
 
         <div class="bg-white p-6 rounded-lg shadow mb-6">
@@ -60,5 +61,16 @@
         <p class="text-gray-500">Ainda não há entradas no prontuário.</p>
         {% endfor %}
     </main>
+    <script>
+    async function chamarIA() {
+        const res = await fetch('/prontuario/1/ia', {method: 'POST'});
+        const data = await res.json();
+        if (data.sugestao_ia) {
+            alert('Sugestão da IA:\\n\\n' + data.sugestao_ia);
+        } else {
+            alert(data.erro || 'Erro ao contactar a IA');
+        }
+    }
+    </script>
 </body>
 </html>
