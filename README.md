@@ -2,8 +2,20 @@
 
 Sistema completo de gestão de clínicas (pacientes, agenda, prontuário, facturação, laboratório, portal do paciente).
 
-## Requisitos
-- Python 3.10 ou superior
+## Com Docker (recomendado para Mac e Windows)
+
+```bash
+git clone https://github.com/raimundotrader25-bot/clinica-gestao.git
+cd clinica-gestao
+docker compose up --build
+```
+
+Depois abre: http://localhost:8000
+
+Login: **admin** / **admin123**  
+Portal: http://localhost:8000/portal
+
+Para parar: `docker compose down`
 
 ## Instalação e execução
 
