@@ -11,10 +11,15 @@ Sistema moderno, escalável e em português para gestão de clínicas de pequeno
 
 ## Como executar
 
+Recomendado usar ambiente virtual:
+
 ```bash
-cd app
-pip install -r ../requirements.txt
-uvicorn main:app --reload
+git clone https://github.com/raimundotrader25-bot/clinica-gestao.git
+cd clinica-gestao
+python -m venv venv
+source venv/bin/activate  # No Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
 
 Acesse http://localhost:8000
@@ -22,7 +27,7 @@ Acesse http://localhost:8000
 ## Próximos passos
 
 - Prontuário eletrónico completo
-- Autenticação e roles (admin, médico, recepção)
+- Autenticação e roles (admin, médico, receção)
 - Multi-clínica / multi-unidade
 - Relatórios e exportação
 - Integração WhatsApp para lembretes
