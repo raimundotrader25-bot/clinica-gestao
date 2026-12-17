@@ -1,43 +1,38 @@
-# Sistema de Gestão de Clínicas
+# ClínicaGest - Sistema de Gestão de Clínicas
 
-Sistema moderno, escalável e em português para gestão de clínicas de pequeno, médio e grande porte.
+Sistema completo de gestão de clínicas (pacientes, agenda, prontuário, facturação, laboratório, portal do paciente).
 
-## Funcionalidades atuais (MVP)
+## Requisitos
+- Python 3.10 ou superior
 
-- Dashboard com estatísticas
-- Gestão de Pacientes (cadastro e listagem)
-- Agenda de Consultas
-- Médicos pré-cadastrados
+## Instalação e execução
 
-## Como executar
-
-Recomendado usar ambiente virtual:
-
+### Mac / Linux
 ```bash
 git clone https://github.com/raimundotrader25-bot/clinica-gestao.git
 cd clinica-gestao
-python -m venv venv
-source venv/bin/activate  # No Windows: venv\Scripts\activate
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Acesse http://localhost:8000
+### Windows
+```cmd
+git clone https://github.com/raimundotrader25-bot/clinica-gestao.git
+cd clinica-gestao
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
-## Próximos passos
+## Acesso
+- Abre o browser em: http://localhost:8000
+- Login: **admin** / **admin123**
+- Portal do paciente (marcação online): http://localhost:8000/portal
 
-- Prontuário eletrónico completo
-- Autenticação e roles (admin, médico, receção)
-- Multi-clínica / multi-unidade
-- Relatórios e exportação
-- Integração WhatsApp para lembretes
-- Faturação (quando necessário AGT)
-- Interface mobile-friendly melhorada
-- Open source contributions welcome
-
-## Stack
-
-- FastAPI
-- SQLAlchemy + SQLite (fácil migrar para PostgreSQL)
-- Tailwind CSS (via CDN)
-- Jinja2 templates
+## Notas
+- Na primeira execução é criada a base de dados SQLite (`clinica.db`).
+- Se houver erro de colunas, apaga o ficheiro `clinica.db` e volta a correr.
+- Identidade visual: branco e vermelho.
