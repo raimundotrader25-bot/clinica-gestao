@@ -41,6 +41,13 @@ class Clinica(Base):
     pacientes = relationship("Paciente", back_populates="clinica")
     medicos = relationship("Medico", back_populates="clinica")
 
+class Seguradora(Base):
+    __tablename__ = "seguradoras"
+    id = Column(Integer, primary_key=True, index=True)
+    nome = Column(String, unique=True)
+    telefone = Column(String, nullable=True)
+    email = Column(String, nullable=True)
+
 class Paciente(Base):
     __tablename__ = "pacientes"
     id = Column(Integer, primary_key=True, index=True)
@@ -50,11 +57,16 @@ class Paciente(Base):
     data_nascimento = Column(String, nullable=True)
     nif = Column(String, nullable=True)
     endereco = Column(Text, nullable=True)
+    tipo_cliente = Column(String, default="particular")  # particular, coletivo, segurado
+    seguradora_id = Column(Integer, ForeignKey("seguradoras.id"), nullable=True)
+    numero_apolice = Column(String, nullable=True)
+    numero_segurado = Column(String, nullable=True)
     clinica_id = Column(Integer, ForeignKey("clinicas.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     consultas = relationship("Consulta", back_populates="paciente")
     prontuarios = relationship("Prontuario", back_populates="paciente")
     clinica = relationship("Clinica", back_populates="pacientes")
+    seguradora = relationship("Seguradora")
 
 class Medico(Base):
     __tablename__ = "medicos"
@@ -213,7 +225,8 @@ async def relatorios(request: Request, db: Session = Depends(get_db), user: User
 @app.get("/pacientes", response_class=HTMLResponse)
 async def listar_pacientes(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
     pacientes = db.query(Paciente).all()
-    return templates.TemplateResponse(request=request, name="pacientes.html", context={"user": user, "pacientes": pacientes})
+    seguradoras = db.query(Seguradora).all()
+    return templates.TemplateResponse(request=request, name="pacientes.html", context={"user": user, "pacientes": pacientes, "seguradoras": seguradoras})
 
 @app.post("/pacientes")
 async def criar_paciente(
@@ -224,10 +237,19 @@ async def criar_paciente(
     data_nascimento: str = Form(None),
     nif: str = Form(None),
     endereco: str = Form(None),
+    tipo_cliente: str = Form("particular"),
+    seguradora_id: int = Form(None),
+    numero_apolice: str = Form(None),
+    numero_segurado: str = Form(None),
     db: Session = Depends(get_db),
     user: User = Depends(require_login)
 ):
-    paciente = Paciente(nome=nome, telefone=telefone, email=email, data_nascimento=data_nascimento, nif=nif, endereco=endereco)
+    paciente = Paciente(
+        nome=nome, telefone=telefone, email=email, data_nascimento=data_nascimento,
+        nif=nif, endereco=endereco, tipo_cliente=tipo_cliente,
+        seguradora_id=seguradora_id if seguradora_id else None,
+        numero_apolice=numero_apolice, numero_segurado=numero_segurado
+    )
     db.add(paciente)
     db.commit()
     return RedirectResponse(url="/pacientes", status_code=303)
@@ -380,7 +402,16 @@ def seed_data():
         ]
         db.add_all(medicos)
         db.commit()
-    # Admin user
+    # Seguradoras
+    if db.query(Seguradora).count() == 0:
+        segs = [
+            Seguradora(nome="AAA Seguros"),
+            Seguradora(nome="ENSUL"),
+            Seguradora(nome="Nossa Seguros"),
+            Seguradora(nome="Global Seguros")
+        ]
+        db.add_all(segs)
+        db.commit()
     if db.query(User).filter(User.username == "admin").first() is None:
         admin = User(
             username="admin",

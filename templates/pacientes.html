@@ -39,8 +39,8 @@
                     <tr>
                         <th class="p-4 text-left">Nome</th>
                         <th class="p-4 text-left">Telefone</th>
-                        <th class="p-4 text-left">Email</th>
-                        <th class="p-4 text-left">NIF</th>
+                        <th class="p-4 text-left">Tipo</th>
+                        <th class="p-4 text-left">Seguradora</th>
                         <th class="p-4 text-left">Ações</th>
                     </tr>
                 </thead>
@@ -49,8 +49,15 @@
                     <tr class="border-t hover:bg-gray-50">
                         <td class="p-4">{{ p.nome }}</td>
                         <td class="p-4">{{ p.telefone }}</td>
-                        <td class="p-4">{{ p.email or '-' }}</td>
-                        <td class="p-4">{{ p.nif or '-' }}</td>
+                        <td class="p-4">
+                            <span class="px-2 py-1 rounded text-xs 
+                                {% if p.tipo_cliente == 'particular' %}bg-blue-100 text-blue-800
+                                {% elif p.tipo_cliente == 'coletivo' %}bg-purple-100 text-purple-800
+                                {% else %}bg-green-100 text-green-800{% endif %}">
+                                {{ p.tipo_cliente|title }}
+                            </span>
+                        </td>
+                        <td class="p-4">{{ p.seguradora.nome if p.seguradora else '-' }}</td>
                         <td class="p-4"><a href="/pacientes/{{ p.id }}/prontuario" class="text-blue-600 hover:underline">Prontuário</a></td>
                     </tr>
                     {% else %}
@@ -67,6 +74,21 @@
             <form action="/pacientes" method="post" class="space-y-4">
                 <input type="text" name="nome" placeholder="Nome completo" required class="w-full border p-2 rounded">
                 <input type="text" name="telefone" placeholder="Telefone" required class="w-full border p-2 rounded">
+                <select name="tipo_cliente" required class="w-full border p-2 rounded" onchange="document.getElementById('segFields').style.display = this.value === 'segurado' ? 'block' : 'none'">
+                    <option value="particular">Cliente Particular</option>
+                    <option value="coletivo">Cliente Coletivo</option>
+                    <option value="segurado">Segurado</option>
+                </select>
+                <div id="segFields" style="display:none" class="space-y-2">
+                    <select name="seguradora_id" class="w-full border p-2 rounded">
+                        <option value="">Selecione a Seguradora</option>
+                        {% for s in seguradoras %}
+                        <option value="{{ s.id }}">{{ s.nome }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="numero_apolice" placeholder="Número da Apólice" class="w-full border p-2 rounded">
+                    <input type="text" name="numero_segurado" placeholder="Número do Segurado" class="w-full border p-2 rounded">
+                </div>
                 <input type="email" name="email" placeholder="Email" class="w-full border p-2 rounded">
                 <input type="date" name="data_nascimento" class="w-full border p-2 rounded">
                 <input type="text" name="nif" placeholder="NIF" class="w-full border p-2 rounded">
