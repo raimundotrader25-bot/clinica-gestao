@@ -8,7 +8,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="bg-gray-50">
-    <nav class="bg-blue-600 text-white p-4 shadow">
+    <nav class="bg-red-600 text-white p-4 shadow">
         <div class="container mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
             <div class="space-x-4 flex items-center">
@@ -26,7 +26,7 @@
     <main class="container mx-auto p-6">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-3xl font-bold text-gray-800">Pacientes</h2>
-            <button onclick="document.getElementById('modal').classList.remove('hidden')" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            <button onclick="document.getElementById('modal').classList.remove('hidden')" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
                 <i class="fas fa-plus mr-2"></i>Novo Paciente
             </button>
         </div>
@@ -51,14 +51,14 @@
                         <td class="p-4">{{ p.telefone }}</td>
                         <td class="p-4">
                             <span class="px-2 py-1 rounded text-xs 
-                                {% if p.tipo_cliente == 'particular' %}bg-blue-100 text-blue-800
+                                {% if p.tipo_cliente == 'particular' %}bg-red-100 text-red-800
                                 {% elif p.tipo_cliente == 'coletivo' %}bg-purple-100 text-purple-800
                                 {% else %}bg-green-100 text-green-800{% endif %}">
                                 {{ p.tipo_cliente|title }}
                             </span>
                         </td>
                         <td class="p-4">{{ p.seguradora.nome if p.seguradora else '-' }}</td>
-                        <td class="p-4"><a href="/pacientes/{{ p.id }}/prontuario" class="text-blue-600 hover:underline">Prontuário</a></td>
+                        <td class="p-4"><a href="/pacientes/{{ p.id }}/prontuario" class="text-red-600 hover:underline">Prontuário</a></td>
                     </tr>
                     {% else %}
                     <tr><td colspan="5" class="p-4 text-center text-gray-500">Nenhum paciente registado.</td></tr>
@@ -95,7 +95,7 @@
                 <textarea name="endereco" placeholder="Endereço" class="w-full border p-2 rounded"></textarea>
                 <div class="flex justify-end space-x-2">
                     <button type="button" onclick="document.getElementById('modal').classList.add('hidden')" class="px-4 py-2 border rounded">Cancelar</button>
-                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Guardar</button>
+                    <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">Guardar</button>
                 </div>
             </form>
         </div>
