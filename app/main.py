@@ -517,6 +517,45 @@ async def receber_resultado_lab(
         db.commit()
         return {"sucesso": True}
     return {"sucesso": False, "erro": "Exame não encontrado"}
+
+import httpx
+
+AI_API_URL = os.getenv("AI_API_URL", "https://api.x.ai/v1/chat/completions")
+AI_API_KEY = os.getenv("AI_API_KEY", "")
+
+@app.post("/prontuario/{prontuario_id}/ia")
+async def assistente_ia(prontuario_id: int, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    prontuario = db.query(Prontuario).filter(Prontuario.id == prontuario_id).first()
+    if not prontuario or not AI_API_KEY:
+        return {"erro": "IA não configurada ou prontuário não encontrado"}
+
+    prompt = f"""Analisa este prontuário e gera um resumo clínico breve e recomendações:
+Anamnese: {prontuario.anamnese or 'N/A'}
+Diagnóstico: {prontuario.diagnostico or 'N/A'}
+CID-10: {prontuario.cid10 or 'N/A'}
+Prescrição: {prontuario.prescricao or 'N/A'}
+Notas: {prontuario.notas or 'N/A'}"""
+
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.post(
+                AI_API_URL,
+                headers={"Authorization": f"Bearer {AI_API_KEY}"},
+                json={
+                    "model": "grok-beta",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 400
+                },
+                timeout=30
+            )
+            if response.status_code == 200:
+                data = response.json()
+                return {"sugestao_ia": data["choices"][0]["message"]["content"]}
+        except Exception:
+            pass
+    return {"erro": "Falha ao contactar a IA"}
+
+@app.on_event("startup")
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
