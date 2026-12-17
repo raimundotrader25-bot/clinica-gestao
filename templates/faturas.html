@@ -49,7 +49,7 @@
                     {% for f in faturas %}
                     <tr class="border-t">
                         <td class="p-4 font-mono">{{ f.numero }}</td>
-                        <td class="p-4">{{ f.paciente.nome }}</td>
+                        <td class="p-4">{{ f.paciente.nome }} <span class="text-xs text-gray-500">({{ f.paciente.tipo_cliente }})</span></td>
                         <td class="p-4">{{ f.data_emissao.strftime('%d/%m/%Y') }}</td>
                         <td class="p-4">{{ f.valor_total }} Kz</td>
                         <td class="p-4">{{ f.status }}</td>

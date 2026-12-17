@@ -208,9 +208,9 @@ async def dashboard(request: Request, db: Session = Depends(get_db), user: User 
 
 @app.get("/relatorios", response_class=HTMLResponse)
 async def relatorios(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
-    # Simples: contagens
     total_pacientes = db.query(Paciente).count()
     total_consultas = db.query(Consulta).count()
+    por_tipo = db.query(Paciente.tipo_cliente, func.count(Paciente.id)).group_by(Paciente.tipo_cliente).all()
     consultas_por_status = db.query(Consulta.status, func.count(Consulta.id)).group_by(Consulta.status).all()
     return templates.TemplateResponse(
         request=request,
@@ -219,6 +219,7 @@ async def relatorios(request: Request, db: Session = Depends(get_db), user: User
             "user": user,
             "total_pacientes": total_pacientes,
             "total_consultas": total_consultas,
+            "por_tipo": por_tipo,
             "consultas_por_status": consultas_por_status
         }
     )
