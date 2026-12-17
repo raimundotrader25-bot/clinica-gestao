@@ -470,6 +470,39 @@ async def criar_medicamento(
     db.add(med)
     db.commit()
     return RedirectResponse(url="/farmacia", status_code=303)
+
+import requests
+from fastapi import BackgroundTasks
+
+LAB_API_URL = os.getenv("LAB_API_URL", "")
+LAB_API_KEY = os.getenv("LAB_API_KEY", "")
+
+def enviar_pedido_lab(exame_id: int, db: Session):
+    if not LAB_API_URL or not LAB_API_KEY:
+        return
+    exame = db.query(Exame).filter(Exame.id == exame_id).first()
+    if not exame:
+        return
+    payload = {
+        "paciente": exame.paciente.nome,
+        "telefone": exame.paciente.telefone,
+        "tipo_exame": exame.tipo,
+        "codigo_amostra": exame.codigo_amostra or "",
+    }
+    headers = {"Authorization": f"Bearer {LAB_API_KEY}"}
+    try:
+        requests.post(f"{LAB_API_URL}/pedidos", json=payload, headers=headers, timeout=30)
+        exame.status = "enviado_lab"
+        db.commit()
+    except Exception:
+        pass
+
+@app.post("/laboratorio/{exame_id}/enviar")
+async def enviar_exame(exame_id: int, background_tasks: BackgroundTasks, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    background_tasks.add_task(enviar_pedido_lab, exame_id, db)
+    return RedirectResponse(url="/laboratorio", status_code=303)
+
+@app.on_event("startup")
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
