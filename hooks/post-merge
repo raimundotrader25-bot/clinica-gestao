@@ -1,0 +1,8 @@
+#!/bin/sh
+# Post-merge hook: lembra de actualizar dependências
+
+echo "=========================================="
+echo "Pull concluído."
+echo "Se houve alterações em requirements.txt, corre:"
+echo "pip install -r requirements.txt"
+echo "=========================================="

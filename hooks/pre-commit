@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pre-commit hook: verifica se o código Python tem erros básicos
+
+echo "A verificar ficheiros Python..."
+
+for file in $(git diff --cached --name-only --diff-filter=ACM | grep '\.py$'); do
+    python3 -m py_compile "$file" 2>/dev/null
+    if [ $? -ne 0 ]; then
+        echo "Erro de sintaxe em $file"
+        exit 1
+    fi
+done
+
+echo "Verificação concluída com sucesso."
+exit 0
