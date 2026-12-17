@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prontuário - {{ paciente.nome }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-blue-600 text-white p-4 shadow">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
+            <div class="space-x-4">
+                <a href="/" class="hover:underline">Dashboard</a>
+                <a href="/pacientes" class="hover:underline">Pacientes</a>
+                <a href="/agenda" class="hover:underline">Agenda</a>
+                <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
+                <a href="/logout" class="hover:underline ml-2">Sair</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto p-6">
+        <h2 class="text-3xl font-bold mb-2">Prontuário de {{ paciente.nome }}</h2>
+        <p class="text-gray-600 mb-6">Telefone: {{ paciente.telefone }} | NIF: {{ paciente.nif or '-' }}</p>
+
+        <div class="bg-white p-6 rounded-lg shadow mb-6">
+            <h3 class="text-xl font-semibold mb-4">Nova Entrada no Prontuário</h3>
+            <form method="post" class="space-y-4">
+                <textarea name="anamnese" placeholder="Anamnese / História clínica" class="w-full border p-2 rounded" rows="3"></textarea>
+                <textarea name="diagnostico" placeholder="Diagnóstico" class="w-full border p-2 rounded" rows="2"></textarea>
+                <input type="text" name="cid10" placeholder="CID-10 (ex: J00)" class="w-full border p-2 rounded">
+                <textarea name="prescricao" placeholder="Prescrição" class="w-full border p-2 rounded" rows="3"></textarea>
+                <textarea name="notas" placeholder="Notas adicionais" class="w-full border p-2 rounded" rows="2"></textarea>
+                <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Guardar Entrada</button>
+            </form>
+        </div>
+
+        <h3 class="text-xl font-semibold mb-4">Histórico</h3>
+        {% for p in prontuarios %}
+        <div class="bg-white p-4 rounded-lg shadow mb-4">
+            <div class="flex justify-between text-sm text-gray-500 mb-2">
+                <span>{{ p.data.strftime('%d/%m/%Y %H:%M') }}</span>
+                {% if p.cid10 %}<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded">{{ p.cid10 }}</span>{% endif %}
+            </div>
+            {% if p.anamnese %}<p><strong>Anamnese:</strong> {{ p.anamnese }}</p>{% endif %}
+            {% if p.diagnostico %}<p><strong>Diagnóstico:</strong> {{ p.diagnostico }}</p>{% endif %}
+            {% if p.prescricao %}<p><strong>Prescrição:</strong> {{ p.prescricao }}</p>{% endif %}
+            {% if p.notas %}<p><strong>Notas:</strong> {{ p.notas }}</p>{% endif %}
+        </div>
+        {% else %}
+        <p class="text-gray-500">Ainda não há entradas no prontuário.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

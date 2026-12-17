@@ -15,6 +15,8 @@
                 <a href="/" class="hover:underline">Dashboard</a>
                 <a href="/pacientes" class="hover:underline">Pacientes</a>
                 <a href="/agenda" class="hover:underline">Agenda</a>
+                <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
+                <a href="/logout" class="hover:underline ml-2">Sair</a>
             </div>
         </div>
     </nav>
@@ -33,6 +35,7 @@
                         <th class="p-4 text-left">Telefone</th>
                         <th class="p-4 text-left">Email</th>
                         <th class="p-4 text-left">NIF</th>
+                        <th class="p-4 text-left">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -42,9 +45,10 @@
                         <td class="p-4">{{ p.telefone }}</td>
                         <td class="p-4">{{ p.email or '-' }}</td>
                         <td class="p-4">{{ p.nif or '-' }}</td>
+                        <td class="p-4"><a href="/pacientes/{{ p.id }}/prontuario" class="text-blue-600 hover:underline">Prontuário</a></td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="4" class="p-4 text-center text-gray-500">Nenhum paciente registado.</td></tr>
+                    <tr><td colspan="5" class="p-4 text-center text-gray-500">Nenhum paciente registado.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
