@@ -48,6 +48,11 @@
                         <td class="p-4">{{ e.codigo_amostra or '-' }}</td>
                         <td class="p-4">{{ e.laboratorio_externo or 'Interno' }}</td>
                         <td class="p-4">{{ e.status }}</td>
+                        <td class="p-4">
+                            <form action="/laboratorio/{{ e.id }}/enviar" method="post" class="inline">
+                                <button type="submit" class="text-red-600 hover:underline text-sm">Enviar Lab</button>
+                            </form>
+                        </td>
                     </tr>
                     {% else %}
                     <tr><td colspan="4" class="p-4 text-center text-gray-500">Nenhum exame pedido.</td></tr>
