@@ -1,0 +1,106 @@
+# Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clinicagest
+---
+# ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clinicagest-config
+  namespace: clinicagest
+data:
+  DATABASE_URL: "sqlite:////data/clinica.db"
+---
+# PersistentVolumeClaim
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clinicagest-pvc
+  namespace: clinicagest
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinicagest
+  namespace: clinicagest
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: clinicagest
+  template:
+    metadata:
+      labels:
+        app: clinicagest
+    spec:
+      containers:
+      - name: web
+        image: clinica-gestao:latest
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: clinicagest-config
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        readinessProbe:
+          httpGet:
+            path: /login
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /login
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 20
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: clinicagest-pvc
+---
+# Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: clinicagest-service
+  namespace: clinicagest
+spec:
+  selector:
+    app: clinicagest
+  ports:
+  - port: 80
+    targetPort: 8000
+  type: ClusterIP
+---
+# Ingress (opcional - precisa de um Ingress Controller)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: clinicagest-ingress
+  namespace: clinicagest
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: clinicagest.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: clinicagest-service
+            port:
+              number: 80
