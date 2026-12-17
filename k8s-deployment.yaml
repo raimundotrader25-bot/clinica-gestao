@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinicagest
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: clinicagest
+  template:
+    metadata:
+      labels:
+        app: clinicagest
+    spec:
+      containers:
+      - name: web
+        image: clinica-gestao:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          value: "sqlite:////data/clinica.db"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: clinicagest-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clinicagest-service
+spec:
+  selector:
+    app: clinicagest
+  ports:
+  - port: 80
+    targetPort: 8000
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clinicagest-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
