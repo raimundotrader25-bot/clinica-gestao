@@ -442,7 +442,30 @@ async def criar_exame(
     db.commit()
     return RedirectResponse(url="/laboratorio", status_code=303)
 
-@app.on_event("startup")
+class Medicamento(Base):
+    __tablename__ = "medicamentos"
+    id = Column(Integer, primary_key=True, index=True)
+    nome = Column(String)
+    stock = Column(Integer, default=0)
+    preco = Column(String, default="0")
+
+@app.get("/farmacia", response_class=HTMLResponse)
+async def farmacia(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    meds = db.query(Medicamento).all()
+    return templates.TemplateResponse(request=request, name="farmacia.html", context={"user": user, "meds": meds})
+
+@app.post("/farmacia")
+async def criar_medicamento(
+    nome: str = Form(...),
+    stock: int = Form(0),
+    preco: str = Form("0"),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_login)
+):
+    med = Medicamento(nome=nome, stock=stock, preco=preco)
+    db.add(med)
+    db.commit()
+    return RedirectResponse(url="/farmacia", status_code=303)
 def seed_data():
     db = SessionLocal()
     # Clínica padrão

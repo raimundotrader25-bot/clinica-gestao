@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmácia - ClínicaGest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-red-600 text-white p-4 shadow">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
+            <div class="space-x-4 flex items-center">
+                <a href="/" class="hover:underline">Dashboard</a>
+                <a href="/farmacia" class="hover:underline">Farmácia</a>
+                <a href="/laboratorio" class="hover:underline">Laboratório</a>
+                <span class="ml-4">{{ user.nome }}</span>
+                <a href="/logout" class="hover:underline ml-2">Sair</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold">Farmácia / Stock</h2>
+            <button onclick="document.getElementById('modal').classList.remove('hidden')" class="bg-red-600 text-white px-4 py-2 rounded">
+                Novo Medicamento
+            </button>
+        </div>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-4 text-left">Nome</th>
+                        <th class="p-4 text-left">Stock</th>
+                        <th class="p-4 text-left">Preço (Kz)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in meds %}
+                    <tr class="border-t">
+                        <td class="p-4">{{ m.nome }}</td>
+                        <td class="p-4">{{ m.stock }}</td>
+                        <td class="p-4">{{ m.preco }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="p-4 text-center text-gray-500">Nenhum medicamento.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">Novo Medicamento</h3>
+            <form action="/farmacia" method="post" class="space-y-4">
+                <input type="text" name="nome" placeholder="Nome do medicamento" required class="w-full border p-2 rounded">
+                <input type="number" name="stock" placeholder="Stock" value="0" class="w-full border p-2 rounded">
+                <input type="text" name="preco" placeholder="Preço (Kz)" class="w-full border p-2 rounded">
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="document.getElementById('modal').classList.add('hidden')" class="px-4 py-2 border rounded">Cancelar</button>
+                    <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
