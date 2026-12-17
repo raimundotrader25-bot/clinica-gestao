@@ -62,17 +62,20 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
     total_pacientes = db.query(Paciente).count()
     total_consultas = db.query(Consulta).count()
     consultas_hoje = db.query(Consulta).filter(Consulta.data_hora >= datetime.now().date()).count()
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "total_pacientes": total_pacientes,
-        "total_consultas": total_consultas,
-        "consultas_hoje": consultas_hoje
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={
+            "total_pacientes": total_pacientes,
+            "total_consultas": total_consultas,
+            "consultas_hoje": consultas_hoje
+        }
+    )
 
 @app.get("/pacientes", response_class=HTMLResponse)
 async def listar_pacientes(request: Request, db: Session = Depends(get_db)):
     pacientes = db.query(Paciente).all()
-    return templates.TemplateResponse("pacientes.html", {"request": request, "pacientes": pacientes})
+    return templates.TemplateResponse(request=request, name="pacientes.html", context={"pacientes": pacientes})
 
 @app.post("/pacientes")
 async def criar_paciente(
@@ -94,9 +97,11 @@ async def agenda(request: Request, db: Session = Depends(get_db)):
     consultas = db.query(Consulta).order_by(Consulta.data_hora.desc()).all()
     pacientes = db.query(Paciente).all()
     medicos = db.query(Medico).all()
-    return templates.TemplateResponse("agenda.html", {
-        "request": request, "consultas": consultas, "pacientes": pacientes, "medicos": medicos
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="agenda.html",
+        context={"consultas": consultas, "pacientes": pacientes, "medicos": medicos}
+    )
 
 @app.post("/consultas")
 async def criar_consulta(
