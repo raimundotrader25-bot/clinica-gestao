@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembretes WhatsApp - ClínicaGest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-red-600 text-white p-4 shadow">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
+            <div class="space-x-4 flex items-center">
+                <a href="/" class="hover:underline">Dashboard</a>
+                <a href="/agenda" class="hover:underline">Agenda</a>
+                <a href="/lembretes" class="hover:underline">Lembretes</a>
+                <span class="ml-4">{{ user.nome }}</span>
+                <a href="/logout" class="hover:underline ml-2">Sair</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold">Assistente de Lembretes WhatsApp</h2>
+            <form action="/lembretes/enviar-todos" method="post">
+                <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded font-bold">
+                    <i class="fab fa-whatsapp mr-2"></i>Enviar Todos
+                </button>
+            </form>
+        </div>
+        <p class="mb-4 text-gray-600">Consultas das próximas 24 horas prontas para receber lembrete.</p>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-4 text-left">Paciente</th>
+                        <th class="p-4 text-left">Telefone</th>
+                        <th class="p-4 text-left">Data/Hora</th>
+                        <th class="p-4 text-left">Médico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in consultas %}
+                    <tr class="border-t">
+                        <td class="p-4">{{ c.paciente.nome }}</td>
+                        <td class="p-4">{{ c.paciente.telefone }}</td>
+                        <td class="p-4">{{ c.data_hora.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td class="p-4">{{ c.medico.nome }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="p-4 text-center text-gray-500">Nenhuma consulta para lembrar nas próximas 24h.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

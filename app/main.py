@@ -568,6 +568,32 @@ async def enviar_lembrete(
     # Placeholder - ligar a Twilio ou WhatsApp Business API
     mensagem = f"Lembrete: Tem consulta marcada para {consulta.data_hora.strftime('%d/%m/%Y às %H:%M')} com {consulta.medico.nome}."
     return {"sucesso": True, "mensagem": mensagem, "telefone": consulta.paciente.telefone}
+
+@app.get("/lembretes", response_class=HTMLResponse)
+async def pagina_lembretes(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    amanha = datetime.utcnow() + timedelta(days=1)
+    consultas = db.query(Consulta).filter(
+        Consulta.data_hora >= datetime.utcnow(),
+        Consulta.data_hora <= amanha,
+        Consulta.status == "agendada"
+    ).all()
+    return templates.TemplateResponse(request=request, name="lembretes.html", context={"user": user, "consultas": consultas})
+
+@app.post("/lembretes/enviar-todos")
+async def enviar_todos_lembretes(db: Session = Depends(get_db), user: User = Depends(require_login)):
+    amanha = datetime.utcnow() + timedelta(days=1)
+    consultas = db.query(Consulta).filter(
+        Consulta.data_hora >= datetime.utcnow(),
+        Consulta.data_hora <= amanha,
+        Consulta.status == "agendada"
+    ).all()
+    enviados = []
+    for c in consultas:
+        mensagem = f"Olá {c.paciente.nome}, lembrete da sua consulta em {c.data_hora.strftime('%d/%m/%Y às %H:%M')} com {c.medico.nome}."
+        enviados.append({"paciente": c.paciente.nome, "telefone": c.paciente.telefone, "mensagem": mensagem})
+    return {"enviados": len(enviados), "detalhes": enviados}
+
+@app.on_event("startup")
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
