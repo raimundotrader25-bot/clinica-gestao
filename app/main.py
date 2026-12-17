@@ -78,6 +78,22 @@ class Consulta(Base):
     medico = relationship("Medico", back_populates="consultas")
     prontuario = relationship("Prontuario", back_populates="consulta", uselist=False)
 
+class Fatura(Base):
+    __tablename__ = "faturas"
+    id = Column(Integer, primary_key=True, index=True)
+    numero = Column(String, unique=True, index=True)
+    paciente_id = Column(Integer, ForeignKey("pacientes.id"))
+    consulta_id = Column(Integer, ForeignKey("consultas.id"), nullable=True)
+    data_emissao = Column(DateTime, default=datetime.utcnow)
+    valor_total = Column(String)
+    iva = Column(String, default="14%")
+    descricao = Column(Text)
+    status = Column(String, default="emitida")
+    atcud = Column(String, nullable=True)
+    qr_code = Column(String, nullable=True)
+    paciente = relationship("Paciente")
+    consulta = relationship("Consulta")
+
 class Prontuario(Base):
     __tablename__ = "prontuarios"
     id = Column(Integer, primary_key=True, index=True)
@@ -313,6 +329,34 @@ async def criar_utilizador(
     db.add(new_user)
     db.commit()
     return RedirectResponse(url="/utilizadores", status_code=303)
+
+@app.get("/faturas", response_class=HTMLResponse)
+async def listar_faturas(request: Request, db: Session = Depends(get_db), user: User = Depends(require_login)):
+    faturas = db.query(Fatura).order_by(Fatura.data_emissao.desc()).all()
+    pacientes = db.query(Paciente).all()
+    return templates.TemplateResponse(request=request, name="faturas.html", context={"user": user, "faturas": faturas, "pacientes": pacientes})
+
+@app.post("/faturas")
+async def criar_fatura(
+    paciente_id: int = Form(...),
+    descricao: str = Form(...),
+    valor: str = Form(...),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_login)
+):
+    # Número simples sequencial
+    count = db.query(Fatura).count() + 1
+    numero = f"FT {datetime.now().year}/{count:06d}"
+    fatura = Fatura(
+        numero=numero,
+        paciente_id=paciente_id,
+        descricao=descricao,
+        valor_total=valor,
+        atcud=f"AGT-PLACEHOLDER-{count}"
+    )
+    db.add(fatura)
+    db.commit()
+    return RedirectResponse(url="/faturas", status_code=303)
 
 @app.on_event("startup")
 def seed_data():

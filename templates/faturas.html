@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faturação - ClínicaGest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-blue-600 text-white p-4 shadow">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-hospital mr-2"></i>ClínicaGest</h1>
+            <div class="space-x-4 flex items-center">
+                <a href="/" class="hover:underline">Dashboard</a>
+                <a href="/pacientes" class="hover:underline">Pacientes</a>
+                <a href="/agenda" class="hover:underline">Agenda</a>
+                <a href="/faturas" class="hover:underline">Faturas</a>
+                <a href="/faturas" class="hover:underline">Faturas</a>
+                <a href="/relatorios" class="hover:underline">Relatórios</a>
+                {% if user.role == 'admin' %}<a href="/utilizadores" class="hover:underline">Utilizadores</a>{% endif %}
+                <span class="ml-4">{{ user.nome }} ({{ user.role }})</span>
+                <a href="/logout" class="hover:underline ml-2">Sair</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-800">Faturação</h2>
+            <button onclick="document.getElementById('modal').classList.remove('hidden')" class="bg-green-600 text-white px-4 py-2 rounded">
+                <i class="fas fa-plus mr-2"></i>Nova Factura
+            </button>
+        </div>
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+            <p class="text-yellow-700"><strong>Nota AGT:</strong> Este módulo gera facturas internas. Para validade fiscal plena, é necessário software certificado pela AGT ou integração com API certificada (ex: Fact Flexi). Inclui campos preparados para ATCUD e QR Code.</p>
+        </div>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-4 text-left">Número</th>
+                        <th class="p-4 text-left">Paciente</th>
+                        <th class="p-4 text-left">Data</th>
+                        <th class="p-4 text-left">Valor</th>
+                        <th class="p-4 text-left">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in faturas %}
+                    <tr class="border-t">
+                        <td class="p-4 font-mono">{{ f.numero }}</td>
+                        <td class="p-4">{{ f.paciente.nome }}</td>
+                        <td class="p-4">{{ f.data_emissao.strftime('%d/%m/%Y') }}</td>
+                        <td class="p-4">{{ f.valor_total }} Kz</td>
+                        <td class="p-4">{{ f.status }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="p-4 text-center text-gray-500">Nenhuma factura emitida.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">Nova Factura</h3>
+            <form action="/faturas" method="post" class="space-y-4">
+                <select name="paciente_id" required class="w-full border p-2 rounded">
+                    <option value="">Selecione o paciente</option>
+                    {% for p in pacientes %}
+                    <option value="{{ p.id }}">{{ p.nome }}</option>
+                    {% endfor %}
+                </select>
+                <textarea name="descricao" placeholder="Descrição dos serviços" required class="w-full border p-2 rounded" rows="3"></textarea>
+                <input type="text" name="valor" placeholder="Valor total (Kz)" required class="w-full border p-2 rounded">
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="document.getElementById('modal').classList.add('hidden')" class="px-4 py-2 border rounded">Cancelar</button>
+                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Emitir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
