@@ -49,6 +49,7 @@
                         <th class="p-4 text-left">Médico</th>
                         <th class="p-4 text-left">Motivo</th>
                         <th class="p-4 text-left">Status</th>
+                        <th class="p-4 text-left">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -59,6 +60,11 @@
                         <td class="p-4">{{ c.medico.nome }} ({{ c.medico.especialidade }})</td>
                         <td class="p-4">{{ c.motivo }}</td>
                         <td class="p-4"><span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">{{ c.status }}</span></td>
+                        <td class="p-4">
+                            <form action="/consultas/{{ c.id }}/lembrete" method="post" class="inline">
+                                <button type="submit" class="text-green-600 hover:underline text-sm"><i class="fab fa-whatsapp"></i> Lembrete</button>
+                            </form>
+                        </td>
                     </tr>
                     {% else %}
                     <tr><td colspan="5" class="p-4 text-center text-gray-500">Nenhuma consulta agendada.</td></tr>
