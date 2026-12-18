@@ -614,6 +614,37 @@ async def exportar_pacientes(db: Session = Depends(get_db), user: User = Depends
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=pacientes.csv"}
     )
+@app.post("/faturas/{fatura_id}/agt")
+async def enviar_agt(
+    fatura_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_login)
+):
+    """Prepara e envia a factura para a AGT (estrutura pronta)."""
+    fatura = db.query(Fatura).filter(Fatura.id == fatura_id).first()
+    if not fatura:
+        return {"erro": "Factura não encontrada"}
+
+    payload = {
+        "documento": "FT",
+        "numero": fatura.numero,
+        "data_emissao": fatura.data_emissao.isoformat(),
+        "nif_emitente": os.getenv("NIF_EMITENTE", "5000000000"),
+        "nome_emitente": "ClínicaGest",
+        "nif_cliente": fatura.paciente.nif or "",
+        "nome_cliente": fatura.paciente.nome,
+        "itens": [{"descricao": fatura.descricao, "quantidade": 1, "preco_unitario": float(fatura.valor_total), "iva": 14}],
+        "valor_total": float(fatura.valor_total),
+        "atcud": fatura.atcud or "AGT-PENDENTE",
+        "qr_code": fatura.qr_code or ""
+    }
+
+    # Aqui entra a chamada real à API da AGT quando tiveres as chaves
+    # requests.post(os.getenv("AGT_API_URL"), json=payload, headers=...)
+
+    fatura.status = "enviada_agt"
+    db.commit()
+    return {"sucesso": True, "payload": payload, "mensagem": "Payload AGT preparado. Configure as chaves para envio real."}
 @app.on_event("startup")
 def seed_data():
     db = SessionLocal()
