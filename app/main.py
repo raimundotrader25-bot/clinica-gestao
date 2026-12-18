@@ -642,12 +642,32 @@ async def enviar_agt(
         "qr_code": fatura.qr_code or ""
     }
 
-    # Aqui entra a chamada real à API da AGT quando tiveres as chaves
-    # requests.post(os.getenv("AGT_API_URL"), json=payload, headers=...)
+    # Envio real à API da AGT
+    agt_url = os.getenv("AGT_API_URL")
+    agt_key = os.getenv("AGT_API_KEY")
+    if agt_url and agt_key:
+        try:
+            import requests
+            response = requests.post(
+                f"{agt_url}/documentos",
+                json=payload,
+                headers={"Authorization": f"Bearer {agt_key}", "Content-Type": "application/json"},
+                timeout=30
+            )
+            if response.status_code in (200, 201):
+                fatura.status = "aceite_agt"
+                data = response.json()
+                fatura.atcud = data.get("atcud", fatura.atcud)
+                fatura.qr_code = data.get("qr_code", fatura.qr_code)
+            else:
+                fatura.status = "erro_agt"
+        except Exception:
+            fatura.status = "erro_agt"
+    else:
+        fatura.status = "enviada_agt"
 
-    fatura.status = "enviada_agt"
     db.commit()
-    return {"sucesso": True, "payload": payload, "mensagem": "Payload AGT preparado. Configure as chaves para envio real."}
+    return {"sucesso": True, "payload": payload, "status": fatura.status}
 def validar_nif(nif: str) -> bool:
     """Validação básica de NIF angolano (10 dígitos)."""
     if not nif or not nif.isdigit() or len(nif) != 10:
