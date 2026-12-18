@@ -669,10 +669,20 @@ async def enviar_agt(
     db.commit()
     return {"sucesso": True, "payload": payload, "status": fatura.status}
 def validar_nif(nif: str) -> bool:
-    """Validação básica de NIF angolano (10 dígitos)."""
-    if not nif or not nif.isdigit() or len(nif) != 10:
+    """Validação de NIF angolano.
+    - Empresas: 10 dígitos
+    - Pessoas: aceita também formato do BI
+    """
+    if not nif:
         return False
-    return True
+    nif = nif.strip()
+    # NIF de empresa (10 dígitos)
+    if nif.isdigit() and len(nif) == 10:
+        return True
+    # NIF de pessoa singular (formato BI: 9 dígitos + 2 letras + 3 dígitos)
+    if len(nif) == 14 and nif[:9].isdigit() and nif[9:11].isalpha() and nif[11:].isdigit():
+        return True
+    return False
 
 def gerar_atcud() -> str:
     """Gera um ATCUD de exemplo (formato AGT)."""
