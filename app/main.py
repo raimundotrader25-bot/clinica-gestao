@@ -376,7 +376,7 @@ async def criar_fatura(
         paciente_id=paciente_id,
         descricao=descricao,
         valor_total=valor,
-        atcud=f"AGT-PLACEHOLDER-{count}"
+        atcud=gerar_atcud()
     )
     db.add(fatura)
     db.commit()
@@ -645,7 +645,16 @@ async def enviar_agt(
     fatura.status = "enviada_agt"
     db.commit()
     return {"sucesso": True, "payload": payload, "mensagem": "Payload AGT preparado. Configure as chaves para envio real."}
-@app.on_event("startup")
+def validar_nif(nif: str) -> bool:
+    """Validação básica de NIF angolano (10 dígitos)."""
+    if not nif or not nif.isdigit() or len(nif) != 10:
+        return False
+    return True
+
+def gerar_atcud() -> str:
+    """Gera um ATCUD de exemplo (formato AGT)."""
+    from datetime import datetime
+    return f"AGT{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
 def seed_data():
     db = SessionLocal()
     # Clínica padrão
