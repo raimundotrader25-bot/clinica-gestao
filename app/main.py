@@ -625,6 +625,9 @@ async def enviar_agt(
     if not fatura:
         return {"erro": "Factura não encontrada"}
 
+    if fatura.paciente.nif and not validar_nif(fatura.paciente.nif):
+        return {"erro": "NIF do cliente inválido (deve ter 10 dígitos)"}
+
     payload = {
         "documento": "FT",
         "numero": fatura.numero,
