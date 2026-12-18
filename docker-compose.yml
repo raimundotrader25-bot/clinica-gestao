@@ -6,20 +6,18 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Código (hot-reload)
       - .:/app
-      # Base de dados persistente
       - clinica-data:/app/data
     environment:
       - DATABASE_URL=sqlite:////app/data/clinica.db
     networks:
       - clinica-net
     restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 volumes:
   clinica-data:
-    driver: local
 
 networks:
   clinica-net:
-    driver: bridge
+
