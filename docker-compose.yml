@@ -8,6 +8,7 @@ services:
     volumes:
       - .:/app
       - clinica-data:/app/data
+      - ./backups:/app/backups
     environment:
       - DATABASE_URL=sqlite:////app/data/clinica.db
     networks:
