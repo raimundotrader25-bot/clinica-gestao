@@ -593,6 +593,27 @@ async def enviar_todos_lembretes(db: Session = Depends(get_db), user: User = Dep
         enviados.append({"paciente": c.paciente.nome, "telefone": c.paciente.telefone, "mensagem": mensagem})
     return {"enviados": len(enviados), "detalhes": enviados}
 
+from fastapi.responses import StreamingResponse
+import io
+import csv
+
+@app.get("/pacientes/export")
+async def exportar_pacientes(db: Session = Depends(get_db), user: User = Depends(require_login)):
+    pacientes = db.query(Paciente).all()
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Nome", "Telefone", "Email", "Tipo", "Seguradora", "NIF"])
+    for p in pacientes:
+        writer.writerow([
+            p.nome, p.telefone, p.email or "", p.tipo_cliente,
+            p.seguradora.nome if p.seguradora else "", p.nif or ""
+        ])
+    output.seek(0)
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=pacientes.csv"}
+    )
 @app.on_event("startup")
 def seed_data():
     db = SessionLocal()
